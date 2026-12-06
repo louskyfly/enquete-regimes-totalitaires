@@ -9,9 +9,9 @@ import {
   BIBLIOGRAPHY,
   CONTROL_MODE,
   EVALUATION
-} from "./content.js";
-import { CATEGORIES, initMap, setMapData, buildFromSort, toSVG, toSVGFromData, undo, redo, zoomIn, zoomOut, fitView, addNode, startLink } from "./map.js";
-import { saveState, loadState, clearState } from "./storage.js";
+} from "./content.js?v=20261206b";
+import { CATEGORIES, initMap, setMapData, buildFromSort, toSVG, toSVGFromData, undo, redo, zoomIn, zoomOut, fitView, addNode, startLink } from "./map.js?v=20261206b";
+import { saveState, loadState, clearState } from "./storage.js?v=20261206b";
 import {
   isSyncEnabled,
   normalizeCode,
@@ -22,7 +22,7 @@ import {
   publishCopy,
   fetchCopies,
   watchCopies
-} from "./sync.js";
+} from "./sync.js?v=20261206b";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
