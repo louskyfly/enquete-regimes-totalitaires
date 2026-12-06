@@ -45,12 +45,12 @@ export const EVALUATION = {
   mechanismPoints: 0.5,
   sortPoints: 0.25,
   map: {
-    points: 4,
+    points: 3,
     correction:
       "La carte doit partir du sujet central, distinguer les points communs, l'URSS, l'Allemagne nazie et les éléments à vérifier ou à nuancer. Les liens doivent être lisibles, les idées précises et au moins cinq nœuds doivent porter une source."
   },
   conclusion: {
-    points: 4,
+    points: 3,
     correction:
       "La conclusion doit comparer les deux régimes : un point commun, une différence idéologique, une différence de cible ou d'économie, et une phrase qui refuse de les confondre. Trois à cinq phrases suffisent."
   }
@@ -62,7 +62,8 @@ export const DOSSIERS = [
     number: 1,
     regime: "URSS",
     regimeClass: "urss",
-    title: "Le stalinisme en actes",
+    leader: "Staline",
+    title: "Le stalinisme",
     type: "Notice de synthèse (deux extraits)",
     date: "1929-1953",
     source:
@@ -130,7 +131,8 @@ export const DOSSIERS = [
     number: 2,
     regime: "Allemagne nazie",
     regimeClass: "allemagne",
-    title: "Comment Hitler détruit la République",
+    leader: "Hitler",
+    title: "L'arrivée au pouvoir d'Hitler",
     type: "Analyse d'images et textes juridiques",
     date: "1933-1934",
     source:
@@ -202,6 +204,7 @@ export const DOSSIERS = [
     number: 3,
     regime: "Allemagne nazie",
     regimeClass: "allemagne",
+    leader: "Hitler",
     title: "La race inscrite dans la loi",
     type: "Textes juridiques et notice de musée",
     date: "1935-1945",
@@ -375,6 +378,38 @@ export const MECHANISMS = [
     feedback:
       "Les lois de Nuremberg (1935) en sont l'exemple. L'URSS définit officiellement les droits selon la classe sociale, pas selon une « race »."
   },
+  {
+    id: "m7",
+    label: "Un seul parti est autorisé : les élections n'offrent pas de choix réel.",
+    answer: "both",
+    points: 0.5,
+    feedback:
+      "Oui. En URSS, seul le Parti communiste présente des candidats. En Allemagne, le NSDAP devient parti unique en juillet 1933 et les autres partis sont interdits."
+  },
+  {
+    id: "m8",
+    label: "Les arts, les médias et les sciences doivent servir l'idéologie du régime.",
+    answer: "both",
+    points: 0.5,
+    feedback:
+      "Les deux régimes encadrent la culture et la presse : réalisme socialiste et censure en URSS, chambre de la culture du Reich, autodafés et propagande en Allemagne."
+  },
+  {
+    id: "m9",
+    label: "L'économie est dirigée par des plans fixés par l'État.",
+    answer: "urss",
+    points: 0.5,
+    feedback:
+      "En URSS, les plans quinquennaux fixent la production et l'État possède les entreprises. En Allemagne, la propriété privée reste, même si le plan de quatre ans et le réarmement orientent l'économie."
+  },
+  {
+    id: "m10",
+    label: "Une idéologie raciste classe les populations selon une hiérarchie des « races ».",
+    answer: "allemagne",
+    points: 0.5,
+    feedback:
+      "C'est propre au nazisme : les lois de Nuremberg et l'idéologie hitlérienne hiérarchisent les « races ». L'URSS classe officiellement selon la classe sociale, pas selon la race."
+  }
 ];
 
 export const SORT_COLUMNS = [

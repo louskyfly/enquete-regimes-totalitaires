@@ -47,7 +47,6 @@
       <div class="header-actions">
         <button type="button" class="button ghost small" data-open="glossaryDialog">Glossaire</button>
         <button type="button" class="button ghost small" data-open="helpDialog">Aide</button>
-        <button type="button" class="button ghost small" id="backupButton">Sauvegarde</button>
       </div>
       <p class="save-status" id="saveStatus" role="status" aria-live="polite">Prêt.</p>
     </div>
@@ -189,6 +188,7 @@
         <button type="button" class="button ghost small" id="mapFit">Ajuster</button>
         <span class="toolbar-sep" aria-hidden="true"></span>
         <button type="button" class="button ghost small" id="mapOutlineToggle" aria-pressed="false">Vue liste</button>
+        <button type="button" class="button ghost small" id="mapReadable" aria-pressed="false">Lisibilité</button>
       </div>
 
       <p class="map-status" id="mapStatus" role="status" aria-live="polite"></p>
@@ -253,20 +253,17 @@
       <div class="export-panel">
         <div class="export-info">
           <h3>Envoyer mon dossier</h3>
-          <p class="muted">Quand le dossier est complet, envoie-le au professeur. Tu peux aussi garder une sauvegarde de ton travail sur cet appareil.</p>
+          <p class="muted">Quand le dossier est complet, envoie-le au professeur : la copie arrive directement dans son onglet Correction.</p>
         </div>
         <div class="export-actions">
           <button type="button" class="button secondary" id="sendTeacherButton" disabled>Envoyer au professeur</button>
-          <button type="button" class="button secondary" id="backupButton2">Télécharger une sauvegarde</button>
-          <button type="button" class="button ghost" id="importButton">Importer une sauvegarde</button>
-          <input type="file" id="importInput" accept="application/json,.json" hidden />
         </div>
         <div class="export-status" id="exportGate" aria-live="polite"></div>
       </div>
 
       <div class="callout subtle">
         <strong>Sauvegarde locale.</strong>
-        <p>Ta progression est enregistrée dans ce navigateur, sans compte. Elle peut être perdue si tu effaces les données du site ou si tu changes d'appareil. Télécharge régulièrement une sauvegarde.</p>
+        <p>Ta progression est enregistrée dans ce navigateur, sans compte. Elle peut être perdue si tu effaces les données du site ou si tu changes d'appareil.</p>
       </div>
 
       <div class="step-actions">
@@ -286,6 +283,18 @@
         <button type="button" class="button secondary" id="editContentButton">Modifier les textes</button>
         <p class="hint">Briefing, documents, questions, mécanismes, corrections : ce que tu changes ici s’applique à tous les appareils.</p>
       </div>
+
+      <details class="bareme-panel" id="baremePanel">
+        <summary>Barème</summary>
+        <div class="bareme-grid">
+          <label>Question <input type="number" id="baremeQuestion" step="0.25" min="0" max="5" /></label>
+          <label>Mécanisme <input type="number" id="baremeMechanism" step="0.25" min="0" max="5" /></label>
+          <label>Tri <input type="number" id="baremeSort" step="0.25" min="0" max="5" /></label>
+          <label>Carte <input type="number" id="baremeMap" step="0.5" min="0" max="20" /></label>
+          <label>Conclusion <input type="number" id="baremeConclusion" step="0.5" min="0" max="20" /></label>
+          <p class="bareme-total">Total : <strong id="baremeTotal">20</strong> points</p>
+        </div>
+      </details>
 
       <div class="session-card" id="sessionPanel"></div>
 

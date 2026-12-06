@@ -580,6 +580,7 @@ function renderDossiers() {
         <h3 data-edit="dossier.${esc(d.id)}.title">${esc(d.title)}</h3>
         <p class="dossier-type">${esc(d.type)}</p>
         <p class="dossier-date">${esc(d.date)}</p>
+        ${d.leader ? `<p class="dossier-leader">Dirigeant : ${esc(d.leader)}</p>` : ""}
       </div>
       <div class="dossier-foot">
         <span class="dossier-count">${d.texts.length} extraits</span>
@@ -1422,6 +1423,17 @@ function bindMapToolbar() {
     outlineButton.setAttribute("aria-pressed", String(outlinePanel.open));
     if (outlinePanel.open) outlinePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
+
+  const readButton = $("#mapReadable");
+  if (readButton) {
+    readButton.addEventListener("click", () => {
+      const on = !document.body.classList.contains("map-readable");
+      document.body.classList.toggle("map-readable", on);
+      readButton.setAttribute("aria-pressed", String(on));
+      outlinePanel.open = on;
+      toast(on ? "Mode lisible : texte agrandi et vue liste ouverte." : "Mode lisible désactivé.");
+    });
+  }
 }
 
 function renderGlossary() {
@@ -1643,6 +1655,76 @@ function backup() {
 }
 
 const CORRECTIONS_KEY = "enquete-corrections-v1";
+const BAREME_KEY = "enquete-bareme-v1";
+const DEFAULT_BAREME = { question: 0.5, mechanism: 0.5, sort: 0.25, map: 3, conclusion: 3 };
+let bareme = { ...DEFAULT_BAREME };
+
+function loadBareme() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BAREME_KEY) || "{}");
+    bareme = { ...DEFAULT_BAREME, ...raw };
+  } catch (_) {
+    bareme = { ...DEFAULT_BAREME };
+  }
+  applyBareme();
+}
+
+function saveBareme() {
+  try {
+    localStorage.setItem(BAREME_KEY, JSON.stringify(bareme));
+  } catch (_) {}
+}
+
+function applyBareme() {
+  DOSSIERS.forEach((dossier) => dossier.questions.forEach((question) => { question.points = bareme.question; }));
+  MECHANISMS.forEach((mechanism) => { mechanism.points = bareme.mechanism; });
+  SORT_ITEMS.forEach((item) => { item.points = bareme.sort; });
+  EVALUATION.map.points = bareme.map;
+  EVALUATION.conclusion.points = bareme.conclusion;
+}
+
+function maxTotal() {
+  const questions = DOSSIERS.reduce((sum, dossier) => sum + dossier.questions.length, 0);
+  return questions * bareme.question + MECHANISMS.length * bareme.mechanism + SORT_ITEMS.length * bareme.sort + bareme.map + bareme.conclusion;
+}
+
+function renderBareme() {
+  const fill = (id, value) => {
+    const input = document.getElementById(id);
+    if (input) input.value = String(value);
+  };
+  fill("baremeQuestion", bareme.question);
+  fill("baremeMechanism", bareme.mechanism);
+  fill("baremeSort", bareme.sort);
+  fill("baremeMap", bareme.map);
+  fill("baremeConclusion", bareme.conclusion);
+  const total = document.getElementById("baremeTotal");
+  if (total) total.textContent = formatPoints(maxTotal());
+}
+
+function bindBareme() {
+  const map = {
+    baremeQuestion: "question",
+    baremeMechanism: "mechanism",
+    baremeSort: "sort",
+    baremeMap: "map",
+    baremeConclusion: "conclusion"
+  };
+  Object.entries(map).forEach(([id, key]) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener("change", () => {
+      const value = Number(input.value);
+      if (!Number.isFinite(value) || value < 0) return;
+      bareme[key] = value;
+      applyBareme();
+      saveBareme();
+      renderBareme();
+      renderCorrectionPage();
+      toast("Barème mis à jour.");
+    });
+  });
+}
 const CLASS_CODE_KEY = "enquete-classe-code-v1";
 const TEACHER_SESSION_KEY = "enquete-session-prof-v1";
 let currentCorrectionId = null;
@@ -1962,7 +2044,7 @@ function renderCorrectionList() {
         <button type="button" class="correction-open" data-copy-id="${esc(sub.id)}">
           <strong>${esc(names)}</strong>
           <span>${esc(className)} · ${esc(date)}</span>
-          <span class="correction-list-score">${formatPoints(totalForEntry(entry))} / 20</span>
+          <span class="correction-list-score">${formatPoints(totalForEntry(entry))} / ${formatPoints(maxTotal())}</span>
         </button>
         <button type="button" class="correction-delete" data-delete-copy="${esc(sub.id)}" aria-label="Supprimer cette copie">×</button>
       </div>`;
@@ -2053,7 +2135,7 @@ function renderCorrectionView() {
         <h3>${esc(names)}</h3>
         <p class="muted">${esc(className)} · ${esc(date)} · ${esc(sub.id)}</p>
       </div>
-      <div class="correction-total"><strong id="correctionTotal">${formatPoints(totalForEntry(entry))}</strong><span>/ 20</span></div>
+      <div class="correction-total"><strong id="correctionTotal">${formatPoints(totalForEntry(entry))}</strong><span>/ ${formatPoints(maxTotal())}</span></div>
     </header>
 
     <section class="correction-block">
@@ -2090,7 +2172,7 @@ function renderCorrectionView() {
     </section>
 
     <div class="correction-total-line">
-      <strong>Total : <span id="correctionTotalBottom">${formatPoints(totalForEntry(entry))}</span> / 20</strong>
+      <strong>Total : <span id="correctionTotalBottom">${formatPoints(totalForEntry(entry))}</span> / ${formatPoints(maxTotal())}</strong>
       <button type="button" class="button secondary small" id="saveCorrectionButton">Enregistrer la correction</button>
     </div>
   </div>`;
@@ -2098,6 +2180,7 @@ function renderCorrectionView() {
 }
 
 function renderCorrectionPage() {
+  renderBareme();
   renderSessionPanel();
   renderCorrectionList();
   renderCorrectionView();
@@ -2580,7 +2663,7 @@ function exportGrades() {
         grades.map ?? "",
         grades.conclusion ?? "",
         formatPoints(totalForEntry(entry)),
-        "20"
+        formatPoints(maxTotal())
       ];
     });
   const csv = "\uFEFF" + [header, ...rows]
@@ -2600,7 +2683,15 @@ function exportGrades() {
 
 function bindCorrection() {
   const sendButton = $("#sendTeacherButton");
-  if (sendButton) sendButton.addEventListener("click", () => void openSendDialog());
+  if (sendButton) {
+    sendButton.addEventListener("click", () => {
+      if (classCode && isValidCode(classCode)) {
+        void sendCopyToClass();
+        return;
+      }
+      void openSendDialog();
+    });
+  }
 
   const openButton = $("#openCorrectionButton");
   if (openButton) {
@@ -2790,10 +2881,14 @@ function bindStatic() {
     });
   });
 
-  $("#backupButton").addEventListener("click", backup);
-  $("#backupButton2").addEventListener("click", backup);
-  $("#importButton").addEventListener("click", () => $("#importInput").click());
-  $("#importInput").addEventListener("change", async (event) => {
+  const backupButton = $("#backupButton");
+  if (backupButton) backupButton.addEventListener("click", backup);
+  const backupButton2 = $("#backupButton2");
+  if (backupButton2) backupButton2.addEventListener("click", backup);
+  const importButton = $("#importButton");
+  if (importButton) importButton.addEventListener("click", () => $("#importInput")?.click());
+  const importInput = $("#importInput");
+  if (importInput) importInput.addEventListener("change", async (event) => {
     const file = event.target.files && event.target.files[0];
     if (file) await importBackup(file);
     event.target.value = "";
@@ -2812,6 +2907,8 @@ function bindStatic() {
       }
     });
   }
+
+  bindBareme();
 
   const editButton = $("#editContentButton");
   if (editButton) editButton.addEventListener("click", () => setEditMode(!editMode));
@@ -2864,6 +2961,7 @@ function bindStatic() {
 async function init() {
   bindStatic();
   renderGlossary();
+  loadBareme();
 
   applyTeacherMode();
 
@@ -2887,6 +2985,11 @@ async function init() {
   const classParam = params.get("classe");
   classCode = normalizeCode(classParam || readStoredValue(CLASS_CODE_KEY));
   teacherSession = normalizeCode(readStoredValue(TEACHER_SESSION_KEY));
+  const sessionParam = params.get("session");
+  if (sessionParam && isValidCode(normalizeCode(sessionParam))) {
+    teacherSession = normalizeCode(sessionParam);
+    writeStoredValue(TEACHER_SESSION_KEY, teacherSession);
+  }
   if (classParam) {
     if (isValidCode(classCode)) {
       writeStoredValue(CLASS_CODE_KEY, classCode);

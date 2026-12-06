@@ -435,8 +435,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 310px;
-    padding: 38px 20px 18px;
+    min-height: 400px;
+    padding: 46px 22px 22px;
     border: 1px solid #a67c4a;
     border-left: 1px solid #a67c4a;
     border-radius: 3px 3px 9px 9px;
@@ -498,22 +498,25 @@
 
   .dossier-stamp {
     position: absolute;
-    bottom: 15px;
-    right: 14px;
+    left: 50%;
+    top: 56%;
+    right: auto;
+    bottom: auto;
     color: #9c2f2f;
-    border: 2.5px solid currentColor;
-    box-shadow: inset 0 0 0 1px rgba(156, 47, 47, 0.55);
-    border-radius: 3px;
-    padding: 5px 11px;
+    border: 3px solid currentColor;
+    box-shadow: inset 0 0 0 1.5px rgba(156, 47, 47, 0.5);
+    border-radius: 4px;
+    padding: 10px 20px;
     font-family: "Courier New", monospace;
-    font-size: 0.82rem;
+    font-size: 1.45rem;
     font-weight: 800;
-    letter-spacing: 0.16em;
-    transform: rotate(-6deg);
-    opacity: 0.9;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(-12deg);
+    opacity: 0.5;
     mix-blend-mode: multiply;
     filter: url(#stamp-rough);
-    text-shadow: 0 0 0.7px rgba(156, 47, 47, 0.65);
+    text-shadow: 0 0 0.9px rgba(156, 47, 47, 0.6);
     pointer-events: none;
   }
 
@@ -1216,3 +1219,22 @@
   }
   .footer-teacher:hover { color: #7d2f2f; }
   .teacher-modal .modal-inner { background: #fbf4e4; }
+
+  .dossier-leader {
+    margin: 4px 0 0;
+    font-family: "Courier New", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8b2f2f;
+  }
+
+  .dossier-label h3 { font-size: 1.2rem; }
+
+  /* Carte mentale : mode lisible */
+  body.map-readable .map-node-title { font-size: 1.24rem; }
+  body.map-readable .map-node.is-central .map-node-title { font-size: 1.34rem; }
+  body.map-readable .map-node-source { font-size: 0.68rem; color: #6b4a22; }
+  body.map-readable .map-node-badge { font-size: 0.66rem; }
+  body.map-readable #mapOutline { font-size: 1.05rem; line-height: 1.5; }
+  body.map-readable .map-outline-panel { border-color: #7d2f2f; }
