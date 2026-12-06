@@ -1729,9 +1729,9 @@ function bindBareme() {
     });
   });
 }
-const CLASS_CODE_KEY = "enquete-classe-code-v1";
+const CLASS_CODE_KEY = "enquete-classe-code-v2";
 const DEFAULT_CLASS_CODE = "CLAS-2026";
-const TEACHER_SESSION_KEY = "enquete-session-prof-v1";
+const TEACHER_SESSION_KEY = "enquete-session-prof-v2";
 let currentCorrectionId = null;
 let pendingSubmission = null;
 let classCode = "";
