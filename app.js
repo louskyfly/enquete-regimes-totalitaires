@@ -628,7 +628,7 @@ function openDossier(id) {
     .map(
       (q, index) => `<div class="question" data-question="${esc(q.id)}">
         <label for="answer-${esc(q.id)}"><span class="question-number">Question ${index + 1}</span> <span data-edit="question.${esc(q.id)}.prompt">${esc(q.prompt)}</span></label>
-        <textarea id="answer-${esc(q.id)}" data-qid="${esc(q.id)}" rows="3" maxlength="700" placeholder="${esc(q.placeholder || "Note ce que tu observes...")}">${esc(answers[q.id] || "")}</textarea>
+        <textarea id="answer-${esc(q.id)}" data-qid="${esc(q.id)}" rows="3" maxlength="700">${esc(answers[q.id] || "")}</textarea>
         ${
           CONTROL_MODE
             ? ""
@@ -1329,6 +1329,10 @@ function renderStep() {
   updateMapEmpty();
   if (state.step === 5) updateChecklist();
   if (state.step === 6) {
+    if (!teacherSession) {
+      teacherSession = DEFAULT_CLASS_CODE;
+      writeStoredValue(TEACHER_SESSION_KEY, teacherSession);
+    }
     renderCorrectionPage();
     if (teacherSession && !teacherWatch) startTeacherWatch();
   }
@@ -1726,6 +1730,7 @@ function bindBareme() {
   });
 }
 const CLASS_CODE_KEY = "enquete-classe-code-v1";
+const DEFAULT_CLASS_CODE = "CLAS-2026";
 const TEACHER_SESSION_KEY = "enquete-session-prof-v1";
 let currentCorrectionId = null;
 let pendingSubmission = null;
@@ -2538,11 +2543,8 @@ function renderSendBlock() {
     const already = Boolean(state && state.sentAt);
     mount.innerHTML = `
       <div class="send-class">
-        <p class="kicker">Classe</p>
-        <p class="send-class-code">${esc(classCode)}</p>
         <button type="button" class="button primary" id="sendToClassButton">${already ? "Renvoyer la copie" : "Envoyer ma copie au professeur"}</button>
-        <p class="hint" id="sendStatus" role="status" aria-live="polite">${already ? "Copie déjà envoyée. Un nouvel envoi remplace la précédente." : ""}</p>
-        <button type="button" class="button ghost small" id="resetClassButton">Ce n'est pas ma classe</button>
+        <p class="hint" id="sendStatus" role="status" aria-live="polite">${already ? "Copie déjà envoyée. Un nouvel envoi remplace la précédente." : "Ta copie arrive directement dans la boîte de correction du professeur."}</p>
       </div>`;
   } else {
     mount.innerHTML = `
@@ -2983,7 +2985,7 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const copyParam = params.get("copie");
   const classParam = params.get("classe");
-  classCode = normalizeCode(classParam || readStoredValue(CLASS_CODE_KEY));
+  classCode = normalizeCode(classParam || readStoredValue(CLASS_CODE_KEY) || DEFAULT_CLASS_CODE);
   teacherSession = normalizeCode(readStoredValue(TEACHER_SESSION_KEY));
   const sessionParam = params.get("session");
   if (sessionParam && isValidCode(normalizeCode(sessionParam))) {
