@@ -1653,3 +1653,12 @@ main {
   .print-footer { break-inside: avoid; }
   a { color: #000; text-decoration: none; }
 }
+
+
+/* Mode controle : la carte se construit uniquement depuis le tri */
+body.control-mode #mapAddNode,
+body.control-mode #mapStartLink,
+body.control-mode #mapUndo,
+body.control-mode #mapRedo,
+body.control-mode #mapInspector,
+body.control-mode #mapOutline .outline-mini { display: none !important; }

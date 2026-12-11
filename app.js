@@ -1410,10 +1410,15 @@ function initMapOnce() {
 }
 
 function bindMapToolbar() {
-  $("#mapAddNode").addEventListener("click", () => addNode());
-  $("#mapStartLink").addEventListener("click", () => startLink());
-  $("#mapUndo").addEventListener("click", () => undo());
-  $("#mapRedo").addEventListener("click", () => redo());
+  window.CLIO_MAP_READONLY = CONTROL_MODE;
+  if (CONTROL_MODE) {
+    document.body.classList.add("control-mode");
+  } else {
+    $("#mapAddNode").addEventListener("click", () => addNode());
+    $("#mapStartLink").addEventListener("click", () => startLink());
+    $("#mapUndo").addEventListener("click", () => undo());
+    $("#mapRedo").addEventListener("click", () => redo());
+  }
   $("#mapZoomIn").addEventListener("click", () => zoomIn());
   $("#mapZoomOut").addEventListener("click", () => zoomOut());
   $("#mapFit").addEventListener("click", () => fitView());
