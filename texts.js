@@ -20,10 +20,14 @@ window.EnqueteTexts = (() => {
   let loaded = false;
   let loadWaiters = [];
   let timer = null;
+  let pending = null;
+  let pendingAt = -1;
+  let settleTimer = null;
 
   function finish(value) {
     if (loaded) return;
     loaded = true;
+    if (value && typeof value === "object") delete value.__at;
     overrides = value && typeof value === "object" ? value : {};
     if (timer) {
       clearTimeout(timer);
@@ -70,7 +74,12 @@ window.EnqueteTexts = (() => {
       c.on("message", (topic, payload) => {
         if (topic !== TOPIC) return;
         try {
-          finish(JSON.parse(payload.toString()));
+          const data = JSON.parse(payload.toString());
+          const at = Number(data && data.__at) || 0;
+          if (!pending || at >= pendingAt) { pending = data; pendingAt = at; }
+          if (timer) { clearTimeout(timer); timer = null; }
+          clearTimeout(settleTimer);
+          settleTimer = setTimeout(() => finish(pending), 600);
         } catch (_) {}
       });
       c.on("connect", () => {
@@ -113,7 +122,7 @@ window.EnqueteTexts = (() => {
     overrides = next && typeof next === "object" ? next : {};
     connect((ok) => {
       if (!ok) return;
-      publishAll(JSON.stringify(overrides));
+      publishAll(JSON.stringify({ ...overrides, __at: Date.now() }));
     });
   }
 

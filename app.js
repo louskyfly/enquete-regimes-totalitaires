@@ -28,7 +28,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 const STEP_LABELS = ["Briefing", "Enquête", "Mécanismes", "Comparer", "Carte", "Vérifier", "Correction"];
-const SORT_COLUMN_IDS = SORT_COLUMNS.map((c) => c.id);
+const SORT_COLUMN_IDS = SORT_COLUMNS.filter((c) => c.id !== "nuance").map((c) => c.id);
 
 let state = null;
 let saveTimer = null;
@@ -517,6 +517,7 @@ function bindIdentity() {
       renderIdentitySummary();
       updateChecklist();
       renderExportGate();
+  applyTextOverrides();
       scheduleSave();
     });
   }
@@ -531,6 +532,7 @@ function bindIdentity() {
       renderIdentitySummary();
       updateChecklist();
       renderExportGate();
+  applyTextOverrides();
       scheduleSave();
     });
     list.addEventListener("click", (event) => {
@@ -542,6 +544,7 @@ function bindIdentity() {
       renderIdentity();
       updateChecklist();
       renderExportGate();
+  applyTextOverrides();
       scheduleSave();
     });
   }
@@ -557,6 +560,7 @@ function bindIdentity() {
       if (firstInput) firstInput.focus();
       updateChecklist();
       renderExportGate();
+  applyTextOverrides();
       scheduleSave();
     });
   }
@@ -860,7 +864,7 @@ function renderSort() {
         .join("")
     : `<p class="muted">Tous les éléments sont placés. Tu peux encore les déplacer.</p>`;
 
-  board.innerHTML = SORT_COLUMNS.map((col) => {
+  board.innerHTML = SORT_COLUMNS.filter((col) => col.id !== "nuance").map((col) => {
     const items = SORT_ITEMS.filter((item) => state.sort[item.id] === col.id);
     return `<section class="sort-column column-${esc(col.id)}" data-column="${esc(col.id)}" aria-labelledby="col-${esc(col.id)}">
       <div class="sort-column-head">
@@ -1197,12 +1201,6 @@ function checklistItems() {
     { id: "allemagne", ok: count("allemagne") >= 3, label: "Au moins 3 éléments propres à l'Allemagne nazie.", tip: "Lois de Nuremberg, autarcie, réarmement, Führer..." },
     { id: "links", ok: links.length >= 4, label: "Au moins 4 liens relient les idées.", tip: "Relie les branches au sujet central, puis les exemples aux branches." },
     { id: "conclusion", ok: conclusionOk, label: "La conclusion fait au moins 3 phrases.", tip: "Rédige 3 à 5 phrases dans l'étape Vérifier." },
-    {
-      id: "nuance",
-      ok: Boolean(state.checklistManual.nuance),
-      label: "J'ai relu les éléments « à vérifier / à nuancer ».",
-      tip: "Vérifie que tu peux expliquer pourquoi une affirmation est fausse, imprécise ou de la propagande."
-    }
   ];
 }
 
@@ -1211,7 +1209,6 @@ function renderChecklist() {
   if (!list) return;
   const items = checklistItems();
   const okCount = items.filter((i) => i.ok).length;
-  const manual = state.checklistManual.nuance;
   list.innerHTML =
     items
       .map((item) => {
@@ -1219,11 +1216,6 @@ function renderChecklist() {
         return `<li class="${item.ok ? "is-ok" : "is-todo"}" data-check-id="${esc(item.id)}">
             <span class="check-icon" aria-hidden="true">${item.ok ? "✓" : "○"}</span>
             <span class="check-body"><strong>${esc(item.label)}</strong>${tip && !item.ok ? `<span class="check-tip">${esc(tip)}</span>` : ""}</span>
-            ${
-              item.id === "nuance"
-                ? `<input type="checkbox" id="manualNuance" ${manual ? "checked" : ""} aria-label="J'ai relu les éléments à vérifier ou à nuancer" />`
-                : ""
-            }
           </li>`;
       })
       .join("") +
@@ -1239,6 +1231,7 @@ function updateChecklist() {
   if (!list) return;
   renderChecklist();
   renderExportGate();
+  applyTextOverrides();
 }
 
 function renderExportGate() {
@@ -1831,7 +1824,7 @@ const SORT_IDS = SORT_ITEMS.map((item) => item.id);
 const MECHANISM_CODES = { urss: "u", allemagne: "a", both: "b" };
 const MECHANISM_FROM_CODE = { u: "urss", a: "allemagne", b: "both" };
 const COLUMN_CODES = { commun: "c", urss: "u", allemagne: "a", nuance: "n" };
-const COLUMN_FROM_CODE = { c: "commun", u: "urss", a: "allemagne", n: "nuance" };
+const COLUMN_FROM_CODE = { c: "commun", u: "urss", a: "allemagne", n: "allemagne" };
 
 /** Forme compacte : réduit le lien de correction sans rien perdre du contenu. */
 function compactSubmission(submission) {
@@ -2858,6 +2851,7 @@ function renderAll() {
   if (conclusion && document.activeElement !== conclusion) conclusion.value = state.conclusion || "";
   updateConclusionCount();
   renderExportGate();
+  applyTextOverrides();
 }
 
 function bindStatic() {

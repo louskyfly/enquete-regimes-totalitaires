@@ -22,6 +22,22 @@
   const CODE_HASH = '49a796ba';
   const UNLOCK_MINUTES = 240;
 
+  const undoStack = [];
+  function pushUndo() {
+    undoStack.push(JSON.stringify(state.overrides));
+    if (undoStack.length > 40) undoStack.shift();
+  }
+  function undoLast() {
+    const last = undoStack.pop();
+    if (!last) { setStatus('Rien à annuler'); return; }
+    try { state.overrides = JSON.parse(last); } catch (e) { return; }
+    writeLocal();
+    apply();
+    updateCount();
+    schedulePublish();
+    setStatus('Dernière modification annulée');
+  }
+
   const state = {
     overrides: {},
     unlocked: false,
@@ -163,7 +179,10 @@
       body.ce-edit [data-ce-text]:hover { outline: 1.5px dashed rgba(184,84,47,.75); outline-offset: 3px; border-radius: 4px; }
       .ce-start { position: fixed; right: 18px; bottom: 18px; z-index: 2147483646; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #152420; color: #F7F2E7; box-shadow: 0 12px 30px -12px rgba(0,0,0,.6); cursor: pointer; display: grid; place-items: center; }
       .ce-start svg { width: 24px; height: 24px; }
-      .ce-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 14px; background: rgba(21,36,32,.96); color: #F7F2E7; box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); font-size: 13px; }
+      .ce-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483647; display: flex; flex-direction: column; align-items: stretch; gap: 8px; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 14px; background: rgba(21,36,32,.96); color: #F7F2E7; box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); font-size: 13px; }
+      .ce-bar-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .ce-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+      .ce-bar-actions button { white-space: nowrap; flex: 0 0 auto; }
       .ce-bar strong { letter-spacing: .02em; }
       .ce-bar .ce-count { opacity: .8; }
       .ce-bar .ce-status { opacity: .6; font-size: 11px; }
@@ -228,18 +247,25 @@
       const bar = document.createElement('div');
       bar.className = 'ce-bar';
       bar.setAttribute('data-clio-edit-ui', '');
-      bar.innerHTML = '<strong>Mode édition</strong>'
+      bar.innerHTML = '<div class="ce-bar-info">'
+        + '<strong>Mode édition</strong>'
         + '<span class="ce-count">0 texte modifié</span>'
         + '<span class="ce-status">' + state.status + '</span>'
+        + '</div>'
+        + '<div class="ce-bar-actions">'
         + '<button type="button" class="ce-primary" data-ce-publish>Publier pour les élèves</button>'
+        + '<button type="button" data-ce-undo>Annuler</button>'
         + '<button type="button" data-ce-reset>Tout rétablir</button>'
-        + '<button type="button" data-ce-quit>Quitter</button>';
+        + '<button type="button" data-ce-quit>Quitter</button>'
+        + '</div>';
       document.body.appendChild(bar);
       state.bar = bar;
       bar.addEventListener('click', (e) => {
         if (e.target.closest('[data-ce-publish]')) { publish(); return; }
+        if (e.target.closest('[data-ce-undo]')) { undoLast(); return; }
         if (e.target.closest('[data-ce-reset]')) {
           if (!window.confirm('Rétablir tous les textes d’origine de cette activité ?')) return;
+          pushUndo();
           state.overrides = {};
           writeLocal();
           apply();
@@ -320,6 +346,7 @@
     ta.focus();
     ta.select();
     const save = () => {
+      pushUndo();
       const val = ta.value.replace(/\s+/g, ' ').trim();
       const original = norm(node.__clioOrig || '');
       if (!val || val === original) delete state.overrides[key];
@@ -333,6 +360,7 @@
     pop.querySelector('[data-ce-save]').addEventListener('click', save);
     pop.querySelector('[data-ce-cancel]').addEventListener('click', closePopover);
     pop.querySelector('[data-ce-revert]')?.addEventListener('click', () => {
+      pushUndo();
       delete state.overrides[key];
       writeLocal();
       apply();
